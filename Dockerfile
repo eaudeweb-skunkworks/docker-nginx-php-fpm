@@ -52,10 +52,7 @@ RUN DEBIAN_FRONTEND=noninteractive apt update && \
     echo "${SUPERCRONIC_SHA1SUM}  ${SUPERCRONIC}" | sha1sum -c - && \
     chmod +x "$SUPERCRONIC" && \
     mv "$SUPERCRONIC" "/usr/local/bin/${SUPERCRONIC}" && \
-    ln -s "/usr/local/bin/${SUPERCRONIC}" /usr/local/bin/supercronic && \
-    # Backwards compatibility with Alpine-era CRON jobs using "sudo -E -u www-data ..." (cron now runs as www-data)
-    echo 'www-data ALL=(www-data) NOPASSWD:SETENV: ALL' > /etc/sudoers.d/www-data && \
-    chmod 0440 /etc/sudoers.d/www-data
+    ln -s "/usr/local/bin/${SUPERCRONIC}" /usr/local/bin/supercronic
 
 COPY docker-entrypoint /docker-entrypoint
 COPY php/php.ini /usr/local/etc/php/php.ini
