@@ -22,7 +22,12 @@ echo "# /etc/cron.d/website: Docker container custom CRON jobs\n" > /tmp/cron-jo
 echo "SHELL=/bin/sh" >> /tmp/cron-jobs
 echo "PATH=/usr/local/sbin:/usr/local/bin:/sbin:/bin:/usr/sbin:/usr/bin\n" >> /tmp/cron-jobs
 for task_name in $tasks; do
-    printenv "$task_name" | envsubst | sed -e 's/^"//g;s/"$//g' >> /tmp/cron-jobs
+    # Jobs already run as www-data: drop the Alpine-era "sudo [-E] -u www-data|nginx" prefix
+    # (www-data has no sudo rights and calling sudo triggers privilege-escalation alerts).
+    if printenv "$task_name" | grep -qE 'sudo( -E)? -u (www-data|nginx) '; then
+        echo "WARNING: $task_name uses 'sudo -u www-data', removing it (CRON jobs already run as www-data)"
+    fi
+    printenv "$task_name" | envsubst | sed -E -e 's/^"//g;s/"$//g' -e 's/sudo( -E)? -u (www-data|nginx) //g' >> /tmp/cron-jobs
 done
 # echo "#\n" >> /etc/cron.d/website
 # Redirect CRON output to Docker stdout
